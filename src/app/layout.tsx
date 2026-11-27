@@ -78,8 +78,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({
   children,
+  modal,
 }: Readonly<{
   children: React.ReactNode;
+  modal: React.ReactNode;
 }>) {
   return (
     <html lang="ko">
@@ -146,6 +148,7 @@ export default function RootLayout({
             <Header />
             <DaisoProvider><ScrollArea>{children}</ScrollArea></DaisoProvider>
             <BottomBar />
+            {modal}
           </main>
         </NavProgressProvider>
         <aside className="sticky top-0 h-screen flex-1" />

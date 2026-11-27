@@ -8,6 +8,7 @@ import { RankingSectionSkeleton } from "./components/RankingSectionSkeleton";
 import { GuideTagSection } from "./components/GuideTagSection";
 import { Bottom } from "./components/Bottom";
 import { DaisoSection } from "./components/DaisoSection";
+import { RecommendationPrompt } from "./RecommendationPrompt";
 
 async function BannerSection() {
   const banners = await fetchBanners();
@@ -32,6 +33,7 @@ export default function Home() {
       <Link href="/recommendation" className="mx-5 mb-8 rounded-2xl bg-green50 p-5 font-bold">내 몸에 맞는 보조제 추천받기 →</Link>
       <GuideTagSection />
       <Bottom/>
+      <RecommendationPrompt />
     </div>
   );
 }
