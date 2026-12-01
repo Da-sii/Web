@@ -54,7 +54,7 @@ export function RankingSection({
     const el = scrollRef.current;
     if (!el) return;
     // 마우스 좌클릭 / 터치 / 펜만 처리
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
     dragStateRef.current = {
       isDown: true,
       startX: e.clientX,
@@ -117,7 +117,7 @@ export function RankingSection({
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onClickCapture={handleClickCapture}
-        className="no-scrollbar cursor-grab touch-pan-y overflow-x-auto px-6 active:cursor-grabbing"
+        className="no-scrollbar cursor-grab overflow-x-auto px-6 active:cursor-grabbing"
       >
         <div className="flex w-max gap-2">
           {items.map((product, index) => (
