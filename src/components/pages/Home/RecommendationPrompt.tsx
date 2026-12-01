@@ -1,22 +1,36 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { X } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 const key = "homeRecommendationPromptDismissed";
+
 export function RecommendationPrompt() {
   const [visible, setVisible] = useState(false);
-  useEffect(() => { const timer = setTimeout(() => setVisible(localStorage.getItem(key) !== "true"), 0); return () => clearTimeout(timer); }, []);
-  if (!visible) return null;
-  return <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60" role="dialog" aria-label="보조제 추천 안내">
-    <div className="w-full max-w-lg overflow-hidden rounded-t-2xl bg-white">
-      <div className="relative h-[150px] bg-[#CFE1FF] px-10 pt-7">
-        <strong className="text-sm">내 몸에 맞는 보조제 추천받기</strong>
-        <p className="mt-2 text-xs">어떤 게 좋을지 몰라 고민인 당신에게,<br /><span className="text-green500">3분</span> 만에 딱 맞는 보조제를 알려드려요!</p>
-        <Link href="/recommendation" onClick={() => setVisible(false)} className="mt-5 inline-block rounded-full bg-gray50 px-3 py-1.5 text-xs">추천받으러 가기 →</Link>
-        <Image src="/images/recommendation-prompt.png" alt="" width={190} height={150} className="pointer-events-none absolute bottom-0 right-0 h-[150px] w-[190px] object-contain" />
-      </div>
-      <div className="flex h-[63px] items-center justify-between px-6 text-xs"><button className="text-gray300" onClick={() => { localStorage.setItem(key, "true"); setVisible(false); }}>이제 그만 보기</button><button onClick={() => setVisible(false)}>닫기</button></div>
-    </div>
-  </div>;
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(localStorage.getItem(key) !== "true"), 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <Dialog open={visible} onOpenChange={setVisible}>
+      <DialogContent className="w-[calc(100%-2rem)] max-w-sm overflow-hidden border-0 p-0" showCloseButton={false}>
+        <DialogTitle className="sr-only">보조제 추천 안내</DialogTitle>
+        <div className="relative min-h-60 bg-[#CFE1FF] px-7 py-8">
+          <button type="button" onClick={() => setVisible(false)} aria-label="닫기" className="absolute top-4 right-4 z-10 rounded-full p-1 text-gray900">
+            <X size={20} />
+          </button>
+          <strong className="block pr-6 text-lg font-extrabold">내 몸에 맞는 보조제 추천받기</strong>
+          <p className="mt-3 text-sm leading-6">어떤 게 좋을지 몰라 고민인 당신에게,<br /><span className="font-bold text-green500">3분</span> 만에 딱 맞는 보조제를 알려드려요.</p>
+          <Link href="/recommendation" onClick={() => setVisible(false)} className="relative z-10 mt-6 inline-block rounded-full bg-white px-4 py-2 text-sm font-bold">추천받으러 가기 →</Link>
+          <Image src="/images/recommendation-prompt.png" alt="" width={190} height={150} className="pointer-events-none absolute bottom-0 right-0 h-[150px] w-[190px] object-contain" />
+        </div>
+        <button type="button" className="py-4 text-sm text-gray500" onClick={() => { localStorage.setItem(key, "true"); setVisible(false); }}>이제 그만 보기</button>
+      </DialogContent>
+    </Dialog>
+  );
 }
