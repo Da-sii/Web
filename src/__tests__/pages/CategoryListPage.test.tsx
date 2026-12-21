@@ -1,5 +1,6 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { describe, expect, test, vi, beforeEach } from "vitest";
+import { fetchProducts } from "@/lib/api";
 import { TabSwitcher } from "@/components/pages/Category/components/TabSwitcher";
 import { SubcategoryFilter } from "@/components/pages/Category/components/SubcategoryFilter";
 import { ProductsToolbar } from "@/components/pages/Category/components/ProductsToolbar";
@@ -185,6 +186,63 @@ describe("CategoryListPage", () => {
     expect(screen.queryByTestId("product-grid")).not.toBeInTheDocument();
     expect(screen.getByText("제품1")).toBeInTheDocument();
     expect(screen.getByText("제품2")).toBeInTheDocument();
+  });
+
+  test("추가 페이지가 404면 로딩을 종료하고 재요청하지 않는다", async () => {
+    let onIntersect: IntersectionObserverCallback | undefined;
+    const previousObserver = globalThis.IntersectionObserver;
+    class TestObserver {
+      constructor(callback: IntersectionObserverCallback) { onIntersect = callback; }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+      takeRecords() { return []; }
+    }
+    globalThis.IntersectionObserver = TestObserver as unknown as typeof IntersectionObserver;
+    vi.mocked(fetchProducts).mockRejectedValueOnce(new Error("Failed to fetch category products: 404"));
+    try {
+      render(
+        <CategoryListPage
+          initialProducts={mockProducts}
+          initialCount={12}
+          initialHasNext
+          categories={mockCategories}
+          initialBigCategory="다이어트"
+          initialMiddleCategory=""
+          initialSmallCategory=""
+          initialSort="monthly_rank"
+        />,
+      );
+      await act(async () => {
+        onIntersect?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+      });
+      await waitFor(() => expect(fetchProducts).toHaveBeenCalledTimes(1));
+      expect(fetchProducts).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }));
+      expect(screen.getByText("제품1")).toBeInTheDocument();
+    } finally {
+      globalThis.IntersectionObserver = previousObserver;
+    }
+  });
+
+  test("다이소 중분류 탭도 API 카테고리 이름을 사용한다", () => {
+    render(
+      <CategoryListPage
+        initialProducts={mockProducts}
+        initialCount={2}
+        initialHasNext={false}
+        categories={[{ category: "다이소 제품", middleCategories: [
+          { category: "새 건강 분류", smallCategories: ["새 소분류"] },
+          { category: "새 일반 분류", smallCategories: [] },
+        ] }]}
+        initialBigCategory="다이소 제품"
+        initialMiddleCategory="새 건강 분류"
+        initialSmallCategory=""
+        initialSort="monthly_rank"
+      />,
+    );
+    expect(screen.getByText("새 건강 분류")).toBeInTheDocument();
+    expect(screen.getByText("새 일반 분류")).toBeInTheDocument();
+    expect(screen.getByText("새 소분류")).toBeInTheDocument();
   });
 
   test("중분류 탭들을 렌더한다", () => {

@@ -31,7 +31,7 @@ export function Bottom() {
           ))}
         </dl>
       </ArrowToggle>
-      <div className="flex gap-3 text-xs underline text-gray-600">
+      <div className="flex flex-wrap gap-x-3 gap-y-2 text-xs underline text-gray-600 [&_a]:whitespace-nowrap">
         <Link href="/terms/footerService">서비스 이용 약관</Link>
         <Link href="/terms/footerPrivacyUsage">개인정보 처리방침</Link>
         <Link href="/terms/footerReviewPolicy">리뷰운영정책</Link>

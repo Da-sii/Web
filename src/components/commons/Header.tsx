@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { PendingLink } from "@/components/commons/NavProgress";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { X } from "lucide-react";
 import { toast } from "sonner";
 import Icon from "@/components/commons/Icon/Icon";
@@ -24,6 +24,7 @@ const MYPAGE_PATTERN = /^\/mypage(?:\/.*)?$/;
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   if (pathname && CATEGORY_PATTERN.test(pathname)) {
     return (
@@ -69,9 +70,7 @@ export function Header() {
         <h1 className="justify-self-center text-base font-semibold">
           마이페이지
         </h1>
-        <PendingLink href="/search" aria-label="검색" className="justify-self-end">
-          <Icon icon="IC_Search" size="md" />
-        </PendingLink>
+        <span aria-hidden className="justify-self-end" />
       </header>
     );
   }
@@ -172,7 +171,7 @@ export function Header() {
         >
           <Icon icon="IC_ArrowLeft" size="md" />
         </Button>
-        <h1 className="justify-self-center text-base font-semibold">검색</h1>
+        <h1 className="justify-self-center text-base font-semibold">{searchParams.get("word")?.trim() ? "검색 결과" : "검색"}</h1>
         <span aria-hidden className="justify-self-end" />
       </header>
     );

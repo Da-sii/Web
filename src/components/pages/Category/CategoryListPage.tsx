@@ -59,6 +59,8 @@ export function CategoryListPage({
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const loadingMoreRef = useRef(false);
+  const requestId = useRef(0);
 
   const [activeMiddle, setActiveMiddle] = useState(initialMiddleCategory);
   const [activeSmall, setActiveSmall] = useState(initialSmallCategory);
@@ -78,7 +80,7 @@ export function CategoryListPage({
   );
 
   const middleTabs = useMemo(
-    () => targetCategory?.middleCategories.map((m) => m.category) ?? [],
+    () => targetCategory?.middleCategories.map((middle) => middle.category) ?? [],
     [targetCategory],
   );
 
@@ -151,7 +153,9 @@ export function CategoryListPage({
       small: string;
       sortOpt: ProductSortOption;
     }) => {
+      const currentRequest = ++requestId.current;
       setLoading(true);
+      setHasNext(false);
       try {
         const { results, count, next } = await fetchProducts({
           bigCategory: initialBigCategory,
@@ -160,20 +164,23 @@ export function CategoryListPage({
           sort: opts.sortOpt,
           page: 1,
         });
+        if (currentRequest !== requestId.current) return;
         setProducts(results);
         setTotalCount(count);
         setHasNext(next !== null);
         setPage(1);
       } finally {
-        setLoading(false);
+        if (currentRequest === requestId.current) setLoading(false);
       }
     },
     [initialBigCategory],
   );
 
   const handleLoadMore = useCallback(async () => {
-    if (loadingMore) return;
+    if (loadingMoreRef.current || loading || !hasNext) return;
+    loadingMoreRef.current = true;
     setLoadingMore(true);
+    const currentRequest = requestId.current;
     try {
       const nextPage = page + 1;
       const { results, next } = await fetchProducts({
@@ -183,13 +190,23 @@ export function CategoryListPage({
         sort,
         page: nextPage,
       });
+      if (currentRequest !== requestId.current) return;
       setProducts((prev) => [...prev, ...results]);
       setHasNext(next !== null);
       setPage(nextPage);
+    } catch (error) {
+      if (currentRequest === requestId.current) {
+        if (error instanceof Error && error.message === "Failed to fetch category products: 404") {
+          setHasNext(false);
+        } else {
+          throw error;
+        }
+      }
     } finally {
+      loadingMoreRef.current = false;
       setLoadingMore(false);
     }
-  }, [loadingMore, page, initialBigCategory, activeMiddle, activeSmall, sort]);
+  }, [loading, hasNext, page, initialBigCategory, activeMiddle, activeSmall, sort]);
 
   // Infinite scroll sentinel
   useEffect(() => {
@@ -197,13 +214,13 @@ export function CategoryListPage({
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && hasNext && !loadingMore) handleLoadMore();
+        if (entry.isIntersecting && hasNext && !loading && !loadingMore) void handleLoadMore();
       },
       { threshold: 0.1 },
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [hasNext, loadingMore, handleLoadMore]);
+  }, [hasNext, loading, loadingMore, handleLoadMore]);
 
   const handleMiddleChange = (middle: string) => {
     setActiveMiddle(middle);
