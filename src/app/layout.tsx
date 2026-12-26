@@ -1,4 +1,5 @@
 import { DaisoProvider } from "@/components/commons/DaisoProvider";
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import "@/styles/globals.css";
@@ -146,7 +147,10 @@ export default function RootLayout({
         <NavProgressProvider>
           <main className="relative flex flex-col w-full max-w-lg min-h-screen bg-background">
             <NavProgressBar />
-            <Header />
+            {/* Header 가 useSearchParams 를 쓰므로, 정적 페이지 빌드에는 Suspense 가 필요하다 */}
+            <Suspense fallback={null}>
+              <Header />
+            </Suspense>
             <DaisoProvider><ScrollArea>{children}</ScrollArea></DaisoProvider>
             <BottomBar />
             <AppBridge />
