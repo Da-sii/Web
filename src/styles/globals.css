@@ -264,3 +264,8 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
+/* 다시 앱 웹뷰 안에서는 앱이 직접 그리는 UI(하단 탭 등)를 숨긴다.
+   data-dasii-app 은 앱이 첫 페인트 전에 주입하므로 깜빡임이 없다. */
+html[data-dasii-app] [data-web-only] {
+  display: none !important;
+}

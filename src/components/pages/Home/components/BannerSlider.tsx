@@ -130,6 +130,9 @@ export function BannerSlider({ banners }: BannerSliderProps) {
                 className="relative block aspect-square shrink-0 overflow-hidden rounded-2xl bg-muted transition-transform duration-300"
                 style={{
                   width: containerWidth > 0 ? `${itemWidth}px` : "0px",
+                  // iOS WebKit 은 늘어나는(stretch) flex 항목에 aspect-ratio 를 적용하지 않아
+                  // 높이가 0이 된다. 너비와 같은 높이를 직접 준다.
+                  height: containerWidth > 0 ? `${itemWidth}px` : undefined,
                   transform: isFocused ? "scale(1)" : `scale(${SIDE_SCALE})`,
                 }}
               >

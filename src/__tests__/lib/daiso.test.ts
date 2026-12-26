@@ -1,5 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { normalizeSearchKeyword } from "@/lib/daiso";
+import { describe, expect, it, test, vi, beforeEach } from "vitest";
+import { normalizeSearchKeyword, parseHashtagQuery } from "@/lib/daiso";
 import { loadDaisoProducts } from "@/components/commons/DaisoProvider";
 import { fetchProducts } from "@/lib/api";
 vi.mock("@/lib/api", () => ({ fetchProducts: vi.fn() }));
@@ -22,5 +22,18 @@ describe("Daiso", () => {
     fetchMock.mockResolvedValue({ count: 100, next: "next", previous: null, results: [] });
     await loadDaisoProducts();
     expect(fetchMock).toHaveBeenCalledTimes(20);
+  });
+});
+
+describe("parseHashtagQuery", () => {
+  test("'#'으로 시작하면 이름만 돌려준다", () => {
+    expect(parseHashtagQuery("#과식습관")).toBe("과식습관");
+    expect(parseHashtagQuery("  ##간식러버 ")).toBe("간식러버");
+  });
+
+  test("일반 검색어나 '#'만 있으면 null", () => {
+    expect(parseHashtagQuery("녹차")).toBeNull();
+    expect(parseHashtagQuery("#")).toBeNull();
+    expect(parseHashtagQuery("녹차#")).toBeNull();
   });
 });

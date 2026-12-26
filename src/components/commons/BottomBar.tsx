@@ -25,7 +25,7 @@ export function BottomBar() {
   }
 
   return (
-    <nav className="sticky bottom-0 z-40 flex h-16 w-full items-center justify-around border-t bg-background">
+    <nav data-web-only className="sticky bottom-0 z-40 flex h-16 w-full items-center justify-around border-t bg-background">
       <PendingLink
         href="/category"
         aria-label="카테고리"

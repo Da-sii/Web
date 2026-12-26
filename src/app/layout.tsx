@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/site";
 import { ANDROID_STORE_URL, IOS_STORE_URL, STORE_QR } from "@/lib/app-store";
 import { GoogleTagManager } from '@next/third-parties/google';
 import { TrackedStoreLink } from "@/components/ga/TrackedStoreLink";
+import { AppBridge } from "@/components/commons/AppBridge";
 
 export const metadata: Metadata = {
   title: {
@@ -84,7 +85,7 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <GoogleTagManager gtmId="GTM-MHV3WLPJ" />
       <body className="relative flex items-start bg-green50">
         <aside className="sticky top-0 flex h-screen flex-1 items-end">
@@ -148,6 +149,7 @@ export default function RootLayout({
             <Header />
             <DaisoProvider><ScrollArea>{children}</ScrollArea></DaisoProvider>
             <BottomBar />
+            <AppBridge />
             {modal}
           </main>
         </NavProgressProvider>
