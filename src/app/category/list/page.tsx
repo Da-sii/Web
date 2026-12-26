@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { fetchCategories, fetchProducts } from "@/lib/api";
 import { CategoryListPage } from "@/components/pages/Category/CategoryListPage";
 import { absoluteUrl } from "@/lib/site";
+import { DAISO_BIG_CATEGORY } from "@/lib/daiso";
 import type { ProductSortOption } from "@/types/models";
 
 export const dynamic = "force-dynamic";
@@ -45,7 +46,11 @@ export default async function Page({ searchParams }: PageProps) {
     notFound();
   }
 
-  const middleCategory = normalizeFilter(params.middle);
+  const middleCategory = normalizeFilter(params.middle) || (
+    bigCategory === DAISO_BIG_CATEGORY
+      ? categories.find((category) => category.category === bigCategory)?.middleCategories[0]?.category ?? ""
+      : ""
+  );
   const smallCategory = normalizeFilter(params.sub);
   const sort = normalizeSort(params.sort);
 

@@ -49,6 +49,7 @@ export interface PaginatedResponse<T> {
 }
 
 export type RankingPeriod = "daily" | "monthly";
+export type RankingTab = RankingPeriod;
 
 export interface IngredientGuide {
   id: number;
@@ -74,7 +75,7 @@ export interface SearchProduct {
   reviewAvg: number | null;
 }
 
-export type SearchSortOption = "monthly_rank" | "review_desc";
+export type SearchSortOption = "monthly_rank" | "review_desc" | "rating_desc" | "created_desc";
 
 export interface ProductImage {
   url: string;

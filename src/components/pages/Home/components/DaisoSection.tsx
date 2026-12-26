@@ -5,6 +5,7 @@ import { PendingLink } from "@/components/commons/NavProgress";
 import { useDaisoProducts } from "@/components/commons/DaisoProvider";
 import { RankingSectionSkeleton } from "./RankingSectionSkeleton";
 import Icon from "@/components/commons/Icon/Icon";
+import { DAISO_BIG_CATEGORY } from "@/lib/daiso";
 import { RankingCard } from "./RankingCard";
 
 const MAX_ITEMS = 10;
@@ -14,7 +15,7 @@ const DRAG_THRESHOLD_PX = 5;
 
 export function DaisoSection() {
   const { products, loading } = useDaisoProducts();
-  const href = "/category/list?main=" + encodeURIComponent("다이소 제품");
+  const href = `/category/list?main=${encodeURIComponent(DAISO_BIG_CATEGORY)}`;
   const scrollRef = useRef<HTMLDivElement>(null);
   const dragStateRef = useRef({
     isDown: false,

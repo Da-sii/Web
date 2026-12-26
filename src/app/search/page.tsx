@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { searchProducts } from "@/lib/api";
+import { fetchCategories, searchProducts } from "@/lib/api";
 import { SearchPage } from "@/components/pages/Search/SearchPage";
 import { absoluteUrl } from "@/lib/site";
 import type { SearchSortOption } from "@/types/models";
@@ -23,7 +23,7 @@ interface PageProps {
 }
 
 function normalizeSort(sort: string | undefined): SearchSortOption {
-  return sort === "review_desc" ? "review_desc" : "monthly_rank";
+  return sort === "review_desc" || sort === "rating_desc" || sort === "created_desc" ? sort : "monthly_rank";
 }
 
 export default async function Page({ searchParams }: PageProps) {
@@ -36,11 +36,17 @@ export default async function Page({ searchParams }: PageProps) {
   }
 
   const pageNumber = params.page ? Number(params.page) : undefined;
-  const { results } = await searchProducts({
+  const { results, count } = await searchProducts({
     word,
     sort: normalizeSort(params.sort),
-    page: Number.isFinite(pageNumber) ? pageNumber : undefined,
+    page: Number.isFinite(pageNumber) && pageNumber! > 0 ? pageNumber : 1,
   });
 
-  return <SearchPage initialWord={word} results={results} />;
+  const recommendedKeywords = results.length === 0
+    ? [...new Set((await fetchCategories()).flatMap((category) =>
+        category.middleCategories.flatMap((middle) => middle.smallCategories),
+      ))]
+    : [];
+
+  return <SearchPage initialWord={word} results={results} totalCount={count} initialSort={normalizeSort(params.sort)} recommendedKeywords={recommendedKeywords} />;
 }

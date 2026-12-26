@@ -13,6 +13,7 @@
   "dependencies": {
     "@next/third-parties": "^16.4.6",
     "@svgr/webpack": "^8.1.0",
+    "@tabler/icons-react": "^3.60.0",
     "@tanstack/react-virtual": "^3.13.24",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

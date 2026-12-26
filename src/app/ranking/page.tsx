@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { fetchRanking, fetchRankingCategory } from "@/lib/api";
 import { RankingPage } from "@/components/pages/Ranking/RankingPage";
 import { absoluteUrl } from "@/lib/site";
-import type { RankingPeriod } from "@/types/models";
+import type { RankingTab } from "@/types/models";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -25,9 +25,9 @@ interface PageProps {
 
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
-  const period: RankingPeriod = params.period === "monthly" ? "monthly" : "daily";
+  const period: RankingTab = params.period === "monthly" ? "monthly" : "daily";
 
-  const [{ results }, { topSmallCategories }] = await Promise.all([
+  const [{ results, next }, { topSmallCategories }] = await Promise.all([
     fetchRanking({ period }),
     fetchRankingCategory(),
   ]);
@@ -36,6 +36,8 @@ export default async function Page({ searchParams }: PageProps) {
     <RankingPage
       initialProducts={results}
       initialPeriod={period}
+      initialHasNext={next !== null}
+      initialAsOf={new Date().toISOString()}
       categories={topSmallCategories}
     />
   );
