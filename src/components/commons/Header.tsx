@@ -21,6 +21,7 @@ const CATEGORY_LIST_PATTERN = /^\/category\/list\/?$/;
 const RANKING_PATTERN = /^\/ranking(?:\/.*)?$/;
 const MYPAGE_PATTERN = /^\/mypage(?:\/.*)?$/;
 
+// 홈 버튼은 router.push 가 아닌 링크여야 한다. 앱 웹뷰에서 AppBridge 가 링크 클릭만 보고 네이티브 홈 탭으로 넘긴다.
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
@@ -116,14 +117,10 @@ export function Header() {
           >
             <Icon icon="IC_Search" size="md" />
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={() => router.push("/")}
-            aria-label="홈으로 이동"
-          >
-            <Icon icon="IC_Home" size="md" />
+          <Button asChild variant="ghost" size="icon">
+            <PendingLink href="/" aria-label="홈으로 이동">
+              <Icon icon="IC_Home" size="md" />
+            </PendingLink>
           </Button>
         </div>
       </header>
@@ -144,15 +141,10 @@ export function Header() {
           <Icon icon="IC_ArrowLeft" size="md" />
         </Button>
         <h1 className="justify-self-center text-base font-semibold">성분 가이드</h1>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={() => router.push("/")}
-          aria-label="홈으로 이동"
-          className="justify-self-end"
-        >
-          <Icon icon="IC_Home" size="md" />
+        <Button asChild variant="ghost" size="icon" className="justify-self-end">
+          <PendingLink href="/" aria-label="홈으로 이동">
+            <Icon icon="IC_Home" size="md" />
+          </PendingLink>
         </Button>
       </header>
     );
