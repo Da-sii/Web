@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useTransition,
 } from "react";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
@@ -81,6 +82,23 @@ export function useNavProgress() {
     (pending: boolean) => setPending?.(key, pending),
     [setPending, key],
   );
+}
+
+/**
+ * router.push 를 감싸면 이동이 끝날 때까지만 상단 바를 켠다.
+ * 검색처럼 쿼리만 바뀌는 이동은 pathname 이 그대로라 Provider 가 끝을 알 수 없으므로,
+ * 전환(transition)이 끝나는 시점에 직접 끈다.
+ */
+export function useNavTransition() {
+  const setPending = useNavProgress();
+  const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    setPending(isPending);
+    return () => setPending(false);
+  }, [setPending, isPending]);
+
+  return startTransition;
 }
 
 /** <Link> 안에 넣는 대기 상태 리포터. 화면에는 아무것도 그리지 않는다. */
