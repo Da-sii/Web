@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { isInApp } from "@/lib/app-bridge";
 
 const key = "homeRecommendationPromptDismissed";
 
@@ -12,6 +13,8 @@ export function RecommendationPrompt() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    // 앱 웹뷰에서는 같은 안내를 네이티브 시트로 띄우므로 웹 팝업은 띄우지 않는다
+    if (isInApp()) return;
     const timer = setTimeout(() => setVisible(localStorage.getItem(key) !== "true"), 0);
     return () => clearTimeout(timer);
   }, []);

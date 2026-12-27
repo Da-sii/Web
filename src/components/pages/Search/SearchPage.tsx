@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition, useRef, useCallback, type FormEvent } from "react";
+import { useEffect, useState, useRef, useCallback, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUp, X, Check, ChevronDown, Grid2X2, List } from "lucide-react";
 import type { Product, SearchProduct, SearchSortOption } from "@/types/models";
 import Icon from "@/components/commons/Icon/Icon";
-import { useNavProgress } from "@/components/commons/NavProgress";
+import { useNavTransition } from "@/components/commons/NavProgress";
 import { ProductListRow } from "@/components/commons/ProductListRow";
 import { ProductCard } from "@/components/commons/ProductCard";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -25,8 +25,7 @@ interface SearchPageProps {
 
 export function SearchPage({ initialWord = "", results = null, totalCount = 0, initialSort = "monthly_rank", recommendedKeywords = [] }: SearchPageProps) {
   const router = useRouter();
-  const setNavPending = useNavProgress();
-  const [, startTransition] = useTransition();
+  const startTransition = useNavTransition();
   const [word, setWord] = useState(initialWord);
   const [recent, setRecent] = useState<string[]>([]);
 
@@ -66,7 +65,6 @@ export function SearchPage({ initialWord = "", results = null, totalCount = 0, i
     search_term: trimmed,
   });
     // 링크 밖 이동이라 useLinkStatus가 잡지 못한다 — 상단 바에 직접 알린다.
-    setNavPending(true);
     startTransition(() => {
       router.push(`/search?word=${encodeURIComponent(trimmed)}`);
     });

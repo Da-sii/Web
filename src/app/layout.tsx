@@ -1,4 +1,5 @@
 import { DaisoProvider } from "@/components/commons/DaisoProvider";
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import "@/styles/globals.css";
@@ -11,6 +12,7 @@ import { SITE_URL } from "@/lib/site";
 import { ANDROID_STORE_URL, IOS_STORE_URL, STORE_QR } from "@/lib/app-store";
 import { GoogleTagManager } from '@next/third-parties/google';
 import { TrackedStoreLink } from "@/components/ga/TrackedStoreLink";
+import { AppBridge } from "@/components/commons/AppBridge";
 
 export const metadata: Metadata = {
   title: {
@@ -84,7 +86,7 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html lang="ko">
+    <html lang="ko" suppressHydrationWarning>
       <GoogleTagManager gtmId="GTM-MHV3WLPJ" />
       <body className="relative flex items-start bg-green50">
         <aside className="sticky top-0 flex h-screen flex-1 items-end">
@@ -145,9 +147,13 @@ export default function RootLayout({
         <NavProgressProvider>
           <main className="relative flex flex-col w-full max-w-lg min-h-screen bg-background">
             <NavProgressBar />
-            <Header />
+            {/* Header 가 useSearchParams 를 쓰므로, 정적 페이지 빌드에는 Suspense 가 필요하다 */}
+            <Suspense fallback={null}>
+              <Header />
+            </Suspense>
             <DaisoProvider><ScrollArea>{children}</ScrollArea></DaisoProvider>
             <BottomBar />
+            <AppBridge />
             {modal}
           </main>
         </NavProgressProvider>

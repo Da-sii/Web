@@ -15,6 +15,8 @@ export const metadata: Metadata = {
 interface PageProps {
   searchParams: Promise<{
     word?: string;
+    /** 해시태그 이름('#' 없이). word 가 없을 때 '#태그' 검색어로 바꿔 쓴다. */
+    tag?: string;
     sort?: string;
     page?: string;
   }>;
@@ -26,7 +28,8 @@ function normalizeSort(sort: string | undefined): SearchSortOption {
 
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
-  const word = params.word?.trim() ?? "";
+  const tag = params.tag?.trim().replace(/^#+/, "") ?? "";
+  const word = params.word?.trim() || (tag ? `#${tag}` : "");
 
   if (!word) {
     return <SearchPage />;

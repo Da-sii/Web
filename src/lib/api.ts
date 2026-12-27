@@ -1,4 +1,4 @@
-import { normalizeSearchKeyword } from "@/lib/daiso";
+import { normalizeSearchKeyword, parseHashtagQuery } from "@/lib/daiso";
 import { toCdnUrl } from "@/lib/cdn";
 import type {
   Banner,
@@ -124,6 +124,7 @@ export async function fetchRanking(
 }
 
 export interface SearchProductsParams {
+  /** 검색어. '#'으로 시작하면 해시태그 검색으로 보낸다. */
   word: string;
   sort?: SearchSortOption;
   page?: number;
@@ -133,8 +134,10 @@ export async function searchProducts(
   params: SearchProductsParams,
 ): Promise<PaginatedResponse<SearchProduct>> {
   const { word, sort = "monthly_rank", page } = params;
+  const tag = parseHashtagQuery(word);
+  const query = tag ? { tag } : { word: normalizeSearchKeyword(word) };
   const res = await fetch(
-    buildUrl("/products/search/", { word: normalizeSearchKeyword(word), sort, page }),
+    buildUrl("/products/search/", { ...query, sort, page }),
     { next: { revalidate: 60 } },
   );
   if (!res.ok) {

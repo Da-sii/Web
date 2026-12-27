@@ -6,9 +6,8 @@ import {
   useMemo,
   useRef,
   useState,
-  useTransition,
 } from "react";
-import { useNavProgress } from "@/components/commons/NavProgress";
+import { useNavTransition } from "@/components/commons/NavProgress";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
@@ -51,8 +50,7 @@ export function CategoryListPage({
   initialSort,
 }: CategoryListPageProps) {
   const router = useRouter();
-  const setNavPending = useNavProgress();
-  const [, startTransition] = useTransition();
+  const startTransition = useNavTransition();
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [totalCount, setTotalCount] = useState(initialCount);
   const [hasNext, setHasNext] = useState(initialHasNext);
@@ -245,7 +243,6 @@ export function CategoryListPage({
   const handleBigCategoryChange = (cat: string) => {
     setBigCategoryDialogOpen(false);
     // 링크 밖 이동이라 useLinkStatus가 잡지 못한다 — 상단 바에 직접 알린다.
-    setNavPending(true);
     startTransition(() => {
       router.push(`/category/list?main=${encodeURIComponent(cat)}`);
     });

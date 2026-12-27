@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useTransition, type FormEvent } from "react";
-import { PendingLink, useNavProgress } from "@/components/commons/NavProgress";
+import { useEffect, useState, type FormEvent } from "react";
+import { PendingLink, useNavTransition } from "@/components/commons/NavProgress";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import Icon from "@/components/commons/Icon/Icon";
@@ -29,8 +29,7 @@ export function IngredientGuidesPage({
   data,
 }: IngredientGuidesPageProps) {
   const router = useRouter();
-  const setNavPending = useNavProgress();
-  const [, startTransition] = useTransition();
+  const startTransition = useNavTransition();
   const [keyword, setKeyword] = useState(initialSearch);
 
   useEffect(() => {
@@ -44,7 +43,6 @@ export function IngredientGuidesPage({
     if (trimmed) params.set("search", trimmed);
     const qs = params.toString();
     // 링크 밖 이동이라 useLinkStatus가 잡지 못한다 — 상단 바에 직접 알린다.
-    setNavPending(true);
     startTransition(() => {
       router.push(qs ? `/ingredients/guides?${qs}` : "/ingredients/guides");
     });
