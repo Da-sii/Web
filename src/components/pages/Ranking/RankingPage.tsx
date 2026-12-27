@@ -58,6 +58,8 @@ export function RankingPage({ initialProducts, initialPeriod, initialHasNext = f
     estimateSize: () => 120,
     overscan: 5,
     scrollMargin,
+    // 서버에는 화면 크기가 없어 아무것도 그리지 않는다. 첫 HTML 에 1페이지 제품 링크가 들어가도록 높이를 준다.
+    initialRect: { width: 0, height: 120 * initialProducts.length },
     getItemKey: (index) => products[index].id,
   });
 
